@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mausam</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{--g1:#1d6fe0;--g2:#5ab6f2;--o1:#ffd36b;--o2:#ff9ecb;margin:0;min-height:100vh;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,var(--g1),var(--g2)) fixed;text-shadow:0 1px 2px rgba(0,20,60,.3)}
+body.cloud{--g1:#46688f;--g2:#8aa6c6;--o1:#c9d8ee;--o2:#7fa2d8}
+body.rain{--g1:#1f4058;--g2:#44788f;--o1:#3fd0c9;--o2:#5b8cff}
+body.storm{--g1:#1b1a38;--g2:#46347a;--o1:#8b5cf6;--o2:#ff5fa2}
+body.night{--g1:#0a1130;--g2:#2b3270;--o1:#5b6bff;--o2:#9b5cff}
+body.fog{--g1:#5d6873;--g2:#929ea9;--o1:#dfe5ea;--o2:#9fb0c0}
+body.snow{--g1:#4f7799;--g2:#9fc2dd;--o1:#ffffff;--o2:#9cc8ee}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(50px);opacity:.75;z-index:-1}
+body::before{width:300px;height:300px;left:-90px;top:60px;background:var(--o1)}
+body::after{width:340px;height:340px;right:-120px;bottom:-60px;background:var(--o2)}
+.glass{background:rgba(16,28,60,.34);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28);box-shadow:0 12px 32px rgba(5,15,40,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 28px;display:grid;gap:14px}
+main{display:grid;gap:14px}
+form{display:flex;gap:8px;padding:8px;border-radius:999px}
+input{flex:1;min-width:0;padding:10px 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit}
+input::placeholder{color:rgba(255,255,255,.75)}
+button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:rgba(255,255,255,.92);color:#12306b;text-shadow:none}
+button.alt{background:rgba(255,255,255,.2);color:#fff;padding:10px 13px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{margin:0 6px}
+.stage{perspective:900px}
+.hero{border-radius:30px;padding:20px;display:grid;grid-template-columns:1fr 150px;gap:4px 8px;transition:transform .2s ease-out;touch-action:pan-y}
+.place{grid-column:1/-1;font-size:15px}
+.temp{grid-column:1;grid-row:2;font:200 88px/1 "SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-3px;margin-top:6px;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.desc{grid-column:1;grid-row:3;font-size:19px}
+.scene{grid-column:2;grid-row:2/4;position:relative;height:170px;transform-style:preserve-3d;animation:sway 9s ease-in-out infinite}
+.chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 4px;text-align:center}
+.chip b{display:block;font-size:16px}
+.chip small{font-size:11px}
+.cloud,.orb,.mist,.bolt,.drops i{transform:translate3d(0,0,var(--z,0)) scale(var(--s,1))}
+.cloud{position:absolute;width:110px;height:40px;border-radius:40px;background:linear-gradient(#fff,#d9e6f6);box-shadow:0 16px 20px rgba(10,30,70,.3),inset 0 -8px 12px rgba(110,140,185,.45);animation:float 7s ease-in-out infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit;box-shadow:inset 0 -8px 12px rgba(110,140,185,.3)}
+.cloud::before{width:50px;height:50px;left:16px;top:-24px}
+.cloud::after{width:64px;height:64px;left:44px;top:-34px}
+.cloud:nth-child(2){animation-delay:-2s}
+.cloud:nth-child(3){animation-delay:-4s}
+.rain .cloud{background:linear-gradient(#b4c2d4,#6f8097)}
+.storm .cloud{background:linear-gradient(#7f8aa6,#3e4668)}
+.orb{--z:25px;position:absolute;left:22px;top:24px;width:100px;height:100px;border-radius:50%;animation:float 7s ease-in-out infinite}
+.sunb{background:radial-gradient(circle at 32% 28%,#fff6c9 0,#ffd54a 38%,#ff9f1c 78%,#e66a00 100%);box-shadow:0 0 50px 16px rgba(255,190,60,.55),inset -10px -14px 22px rgba(200,80,0,.45)}
+.moon{background:radial-gradient(circle at 32% 28%,#fff 0,#e3e9f7 45%,#9aa6c7 100%);box-shadow:0 0 40px 8px rgba(160,180,255,.4),inset -10px -12px 20px rgba(60,70,120,.5)}
+.ring{position:absolute;left:-4px;top:-2px;width:152px;height:152px;border:2px dashed rgba(255,255,255,.55);border-radius:50%;transform:translateZ(25px) rotateX(72deg);animation:orbit 14s linear infinite}
+.mist{position:absolute;left:0;width:130px;height:10px;border-radius:6px;background:rgba(255,255,255,.55);filter:blur(2px);animation:float 6s ease-in-out infinite}
+.drops{position:absolute;left:0;top:84px;width:150px;height:86px;transform-style:preserve-3d}
+.drops i{position:absolute;top:0;width:2px;height:14px;border-radius:2px;background:linear-gradient(transparent,#cfeaff);animation:fall 1s linear infinite}
+.snow .drops i{width:6px;height:6px;background:#fff;animation-duration:4.5s!important}
+.bolt{--z:40px;position:absolute;left:62px;top:78px;width:34px;height:64px;background:#ffe86b;clip-path:polygon(55% 0,10% 55%,45% 55%,30% 100%,90% 40%,55% 40%);filter:drop-shadow(0 0 10px #ffe86b);animation:flash 5s infinite}
+@keyframes float{0%,100%{transform:translate3d(0,0,var(--z,0)) scale(var(--s,1))}50%{transform:translate3d(0,-8px,var(--z,0)) scale(var(--s,1))}}
+@keyframes orbit{from{transform:translateZ(25px) rotateX(72deg) rotateZ(0)}to{transform:translateZ(25px) rotateX(72deg) rotateZ(360deg)}}
+@keyframes sway{0%,100%{transform:perspective(500px) rotateY(-16deg) rotateX(6deg)}50%{transform:perspective(500px) rotateY(16deg) rotateX(-4deg)}}
+@keyframes fall{from{transform:translate3d(0,0,var(--z,0));opacity:0}15%{opacity:1}to{transform:translate3d(0,80px,var(--z,0));opacity:0}}
+@keyframes flash{0%,86%,100%{opacity:0}88%,92%{opacity:1}90%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{border-radius:22px;padding:16px}
+h2{font-size:17px;margin:0 0 10px}
+.al{border-left:4px solid #ffc857;background:rgba(255,200,87,.18);padding:8px 12px;margin-bottom:8px;border-radius:0 12px 12px 0}
+.al.sev{border-color:#ff6b6b;background:rgba(255,107,107,.24)}
+.al b{display:block}
+.ok{margin:0}
+.day{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.day:last-child{border:0}
+.top{display:flex;gap:10px;align-items:baseline}
+.top b{width:56px;flex:none}
+.top span{flex:1}
+.top em{font-style:normal;font-size:14px}
+.rng{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.rng u{text-decoration:none;width:34px;text-align:right;opacity:.8}
+.rng u:last-child{text-align:left;opacity:1;font-weight:600}
+.bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22);position:relative}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8fd3ff,#ffd36b)}
+.note{font-size:13px;margin:0 4px}
+.spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.skel{border-radius:30px;padding:20px;display:grid;gap:14px}
+.skel i{display:block;height:22px;border-radius:11px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.3),rgba(255,255,255,.12));background-size:200% 100%;animation:shine 1.3s linear infinite}
+.skel i:first-child{height:90px;width:60%}
+@keyframes shine{to{background-position:-200% 0}}
+#out.busy{opacity:.55;pointer-events:none}
+#banner{border-radius:16px;padding:10px 14px;font-size:14px;border-color:rgba(255,200,87,.6)}
+#picks{border-radius:22px;padding:16px;display:grid;gap:8px}
+#picks h2{margin:0 0 2px}
+button.pick{text-align:left;background:rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:12px 14px;font-weight:500}
+button:disabled{opacity:.6;cursor:default}
+.note a{color:#fff}
+</style>
+</head>
+<body class="sun">
+<div class="wrap">
+  <form id="f" class="glass">
+    <input id="q" placeholder="Sheher ka naam likhein" autocomplete="off" aria-label="Sheher ka naam">
+    <button>Dhundhein</button>
+    <button type="button" class="alt" id="loc" aria-label="Meri location" title="Meri location">📍</button>
+  </form>
+  <p id="msg" role="status" aria-live="polite">Sheher ka naam likhein ya 📍 dabayein.</p>
+  <div id="picks" class="glass" hidden></div>
+  <div id="banner" class="glass" role="status" hidden></div>
+  <div id="skel" class="glass skel" hidden><i></i><i></i><i></i></div>
+  <main id="out" hidden>
+    <div class="stage">
+      <div class="hero glass" id="hero">
+        <div class="place" id="place"></div>
+        <div class="temp" id="temp"></div>
+        <div class="desc" id="desc"></div>
+        <div class="scene" id="scene"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <section class="glass"><h2>Chetavni (forecast ke aadhar par)</h2><div id="alerts"></div></section>
+    <section class="glass"><h2>Agle 7 din</h2><div id="days"></div></section>
+    <p class="note">Data Open-Meteo se. Ye chetavni forecast se bani hai, official alert nahi. Asli sarkari warnings aur cyclone ki jaankari ke liye <a href="https://severeweather.wmo.int" target="_blank" rel="noopener">WMO Severe Weather Information Centre</a> dekhein.</p>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const W = {0:['☀️','Saaf aasmaan'],1:['🌤️','Zyadatar saaf'],2:['⛅','Thode baadal'],3:['☁️','Baadal chhaye'],45:['🌫️','Kohra'],48:['🌫️','Kohra'],51:['🌦️','Halki phuhaar'],53:['🌦️','Phuhaar'],55:['🌧️','Tez phuhaar'],56:['🌧️','Thandi phuhaar'],57:['🌧️','Thandi phuhaar'],61:['🌧️','Halki baarish'],63:['🌧️','Baarish'],65:['🌧️','Tez baarish'],66:['🌧️','Thandi baarish'],67:['🌧️','Thandi baarish'],71:['🌨️','Halki barfbaari'],73:['🌨️','Barfbaari'],75:['❄️','Tez barfbaari'],77:['🌨️','Barf ke dane'],80:['🌦️','Baarish ki bauchhar'],81:['🌧️','Tez bauchhar'],82:['⛈️','Bahut tez bauchhar'],85:['🌨️','Barf ki bauchhar'],86:['🌨️','Tez barf ki bauchhar'],95:['⛈️','Aandhi-toofan, bijli'],96:['⛈️','Toofan aur ole'],99:['⛈️','Bhayanak toofan aur ole']};
+const wx = c => W[c] || ['🌡️','Pata nahi'];
+const kindOf = c => c===0?'clear':c<=2?'part':c===3?'cloud':c<=48?'fog':c<=67?'rain':c<=77?'snow':c<=82?'rain':c<=86?'snow':'storm';
+const longDate = s => new Date(s+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const shortDate = s => new Date(s+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric'});
+
+// 3D scene: har mausam ke hisaab se alag objects, alag depth (translateZ) par
+function buildScene(k, day) {
+  const cl = (x, y, z, s) => '<div class="cloud" style="left:'+x+'px;top:'+y+'px;--z:'+z+'px;--s:'+(s||1)+'"></div>';
+  const orb = day ? '<div class="orb sunb"></div><div class="ring"></div>' : '<div class="orb moon"></div>';
+  const drops = n => '<div class="drops">' + Array.from({length:n}, () =>
+    '<i style="left:'+(10+Math.random()*120).toFixed(0)+'px;animation-delay:-'+(Math.random()*2).toFixed(2)+'s;animation-duration:'+(0.8+Math.random()*0.6).toFixed(2)+'s;--z:'+Math.round(Math.random()*70-10)+'px"></i>').join('') + '</div>';
+  const mist = (t, l, z) => '<b class="mist" style="top:'+t+'px;left:'+l+'px;--z:'+z+'px"></b>';
+  const L = {
+    clear: orb,
+    part: orb + cl(24, 94, 60),
+    cloud: cl(38, 36, -30, .8) + cl(4, 62, 10) + cl(30, 102, 60, 1.05),
+    fog: cl(30, 30, -20, .8) + mist(96, 0, 30) + mist(116, 20, 55) + mist(136, 8, 10),
+    rain: cl(30, 28, -20, .85) + cl(8, 54, 30) + drops(18),
+    snow: cl(30, 28, -20, .85) + cl(8, 54, 30) + drops(14),
+    storm: cl(30, 28, -20, .85) + cl(8, 54, 30) + '<div class="bolt"></div>' + drops(14)
+  };
+  $('scene').className = 'scene ' + k;
+  $('scene').innerHTML = L[k];
+}
+
+const n = v => Number.isFinite(v) ? Math.round(v) : '–';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// Loading UI: spinner, skeleton card, buttons band
+function setBusy(b, text) {
+  $('skel').hidden = !(b && $('out').hidden);
+  $('out').classList.toggle('busy', b);
+  document.querySelectorAll('button').forEach(x => { x.disabled = b; });
+  $('msg').innerHTML = b ? '<span class="spin"></span>' + text : '';
+}
+
+// API: timeout + saaf error messages
+async function getJSON(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function errText(e) {
+  if (!navigator.onLine) return 'Aap offline hain. Internet chalu karke dobara koshish karein.';
+  if (e && e.name === 'AbortError') return 'Server ne jawab dene mein bahut der lagayi. Dobara koshish karein.';
+  if (e && e.status === 429) return 'Bahut zyada requests ho gayi hain. Thodi der baad koshish karein.';
+  if (e && e.status >= 500) return 'Weather server abhi theek se kaam nahi kar raha. Thodi der baad koshish karein.';
+  if (e && e.message === 'invalid') return 'Server se galat data aaya. Dobara koshish karein.';
+  return 'Data load nahi ho paaya. Internet check karke dobara koshish karein.';
+}
+
+// API validation: response ka shape check
+function validWeather(d) {
+  const c = d && d.current, D = d && d.daily;
+  if (!c || !Number.isFinite(c.temperature_2m) || !Number.isFinite(c.weather_code)) return false;
+  if (!D || !Array.isArray(D.time) || !D.time.length) return false;
+  return ['weather_code','temperature_2m_max','temperature_2m_min','precipitation_sum','precipitation_probability_max','wind_gusts_10m_max']
+    .every(k => Array.isArray(D[k]) && D[k].length === D.time.length);
+}
+
+async function load(lat, lon, name) {
+  $('picks').hidden = true;
+  setBusy(true, 'Mausam load ho raha hai...');
+  const key = 'wx:' + lat.toFixed(2) + ',' + lon.toFixed(2);
+  try {
+    const d = await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon
+      + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_gusts_10m'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max'
+      + '&timezone=auto');
+    if (!validWeather(d)) throw new Error('invalid');
+    store.set('last', { lat, lon, name });
+    store.set(key, { t: Date.now(), name, d });
+    setBusy(false);
+    $('banner').hidden = true;
+    render(d, name);
+  } catch (e) {
+    const c = store.get(key);
+    setBusy(false);
+    if (c && validWeather(c.d)) {
+      // Offline mode: pichla saved data dikhayein
+      render(c.d, c.name);
+      $('banner').textContent = errText(e) + ' Purana data dikha rahe hain (' + new Date(c.t).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) + ').';
+      $('banner').hidden = false;
+    } else {
+      $('msg').textContent = errText(e);
+    }
+  }
+}
+
+function render(d, name) {
+  const c = d.current, D = d.daily, txt = wx(c.weather_code)[1];
+  const day = c.is_day === 1, k = kindOf(c.weather_code);
+  document.body.className = (k === 'clear' || k === 'part') ? (day ? 'sun' : 'night') : k;
+  buildScene(k, day);
+  $('place').textContent = name;
+  $('temp').textContent = Math.round(c.temperature_2m) + '°';
+  $('desc').textContent = txt;
+  $('chips').innerHTML = [
+    ['Mehsoos', n(c.apparent_temperature) + '°'],
+    ['Nami', n(c.relative_humidity_2m) + '%'],
+    ['Hawa', n(c.wind_speed_10m) + ' km/h'],
+    ['Jhonke', n(c.wind_gusts_10m) + ' km/h']
+  ].map(([a, b]) => '<div class="chip"><b>' + b + '</b><small>' + a + '</small></div>').join('');
+
+  // Chetavni: forecast ke jhonke, baarish aur bijli-toofan code se banti hai
+  const al = [];
+  D.time.forEach((s, i) => {
+    const g = D.wind_gusts_10m_max[i] || 0, p = D.precipitation_sum[i] || 0, w = D.weather_code[i], m = [];
+    let sev = false;
+    if (w >= 95) { m.push('Bijli aur aandhi-toofan ka khatra'); if (w === 99) sev = true; }
+    if (g >= 89) { m.push('Toofan jaisi hawa, jhonke ' + Math.round(g) + ' km/h tak'); sev = true; }
+    else if (g >= 62) m.push('Tez aandhi, jhonke ' + Math.round(g) + ' km/h tak');
+    if (p >= 115.6) { m.push('Bahut bhaari baarish, ' + Math.round(p) + ' mm'); sev = true; }
+    else if (p >= 64.5) m.push('Bhaari baarish, ' + Math.round(p) + ' mm');
+    if (m.length) al.push('<div class="al' + (sev ? ' sev' : '') + '"><b>' + longDate(s) + '</b>' + m.join('<br>') + '</div>');
+  });
+  $('alerts').innerHTML = al.join('') || '<p class="ok">Agle 7 din koi badi chetavni nahi.</p>';
+
+  const fin = a => a.filter(Number.isFinite), lo = Math.min(...fin(D.temperature_2m_min)), hi = Math.max(...fin(D.temperature_2m_max)), span = (hi - lo) > 0 ? hi - lo : 1;
+  $('days').innerHTML = D.time.map((s, i) => {
+    const [e, t] = wx(D.weather_code[i]);
+    const mn = D.temperature_2m_min[i], mx = D.temperature_2m_max[i];
+    const ok = Number.isFinite(mn) && Number.isFinite(mx), left = ok ? (mn - lo) / span * 100 : 0, width = ok ? Math.max((mx - mn) / span * 100, 4) : 0;
+    return '<div class="day"><div class="top"><b>' + (i ? shortDate(s) : 'Aaj') + '</b><span>' + e + ' ' + t + '</span><em>💧' + (D.precipitation_probability_max[i] ?? 0) + '%</em></div>'
+      + '<div class="rng"><u>' + n(mn) + '°</u><div class="bar"><i style="left:' + left + '%;width:' + width + '%"></i></div><u>' + n(mx) + '°</u></div></div>';
+  }).join('');
+  $('out').hidden = false;
+}
+
+// Mouse ya ungli se hero card ko tilt karein
+const hero = $('hero');
+hero.addEventListener('pointermove', e => {
+  const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  hero.style.transform = 'rotateY(' + (x * 14) + 'deg) rotateX(' + (-y * 14) + 'deg)';
+});
+hero.addEventListener('pointerleave', () => { hero.style.transform = ''; });
+
+function showPicks(list) {
+  const box = $('picks');
+  box.innerHTML = '<h2>Kaunsa sheher?</h2>';
+  list.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pick';
+    b.textContent = [p.name, p.admin1, p.country].filter(Boolean).join(', ');
+    b.onclick = () => load(p.latitude, p.longitude, b.textContent);
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q) { $('msg').textContent = 'Pehle sheher ka naam likhein.'; return; }
+  $('picks').hidden = true;
+  setBusy(true, 'Sheher dhundh rahe hain...');
+  try {
+    const j = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q));
+    const list = (Array.isArray(j && j.results) ? j.results : []).filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
+    setBusy(false);
+    if (!list.length) { $('msg').textContent = 'Ye sheher nahi mila. Spelling check karein.'; return; }
+    if (list.length === 1) load(list[0].latitude, list[0].longitude, [list[0].name, list[0].admin1, list[0].country].filter(Boolean).join(', '));
+    else showPicks(list);
+  } catch (err) {
+    setBusy(false);
+    $('msg').textContent = errText(err);
+  }
+};
+
+$('loc').onclick = () => {
+  if (!window.isSecureContext) { $('msg').textContent = 'Location ke liye page HTTPS (ya localhost) par khulna zaroori hai. Abhi sheher ka naam likhein.'; return; }
+  if (!navigator.geolocation) { $('msg').textContent = 'Is browser mein location support nahi hai. Sheher ka naam likhein.'; return; }
+  setBusy(true, 'Aapki location dhundh rahe hain...');
+  navigator.geolocation.getCurrentPosition(
+    p => load(p.coords.latitude, p.coords.longitude, 'Aapki location'),
+    err => {
+      setBusy(false);
+      $('msg').textContent = err.code === 1 ? 'Location ki permission nahi mili. Browser mein permission dein (ya page ko HTTPS par host karein), tab tak sheher ka naam likhein.'
+        : err.code
